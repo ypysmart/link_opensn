@@ -37,7 +37,7 @@ var FixPhysLinkParameterMap = map[string]model.ParameterInfo{
 	FPLinkBandwidthParameter: {
 		Name:           FPLinkBandwidthParameter,
 		MinVal:         0,
-		MaxVal:         1e10,
+		MaxVal:         2e11,
 		DefinitionFrac: 1,
 		DefaultVal:     0,
 	},
@@ -452,9 +452,18 @@ func (l *FixPhysLink) SetParameters(oldPara, newPara map[string]int64) error {
 				}
 				tbfInfo := TbfQdiscTemplate
 				tbfInfo.LinkIndex = dev.Attrs().Index
-				tbfInfo.Limit = uint32(newPara[FPLinkBandwidthParameter])
-				tbfInfo.Rate = uint64(newPara[FPLinkBandwidthParameter])
-				tbfInfo.Buffer = uint32(newPara[FPLinkBandwidthParameter]) / 8
+				bw := uint64(newPara[FPLinkBandwidthParameter])
+				limit := bw
+				if limit > 0xFFFFFFFF {
+					limit = 0xFFFFFFFF
+				}
+				buffer := bw / 8
+				if buffer > 0xFFFFFFFF {
+					buffer = 0xFFFFFFFF
+				}
+				tbfInfo.Limit = uint32(limit)
+				tbfInfo.Rate = bw
+				tbfInfo.Buffer = uint32(buffer)
 				err = netlink.QdiscReplace(&tbfInfo)
 				if err != nil {
 					logrus.Errorf("Update tbf qdisc error: %s", err.Error())

@@ -1,3 +1,4 @@
+from __future__ import annotations
 from datetime import datetime
 from type_model_def import EmulationTypeConfig, TopologyLink, TopologyInstance, TopologyConfig
 from instance_types import EX_TLE0_KEY,EX_TLE1_KEY,EX_TLE2_KEY,EX_ORBIT_INDEX,EX_SATELLITE_INDEX,EX_LATITUDE_KEY,EX_LONGITUDE_KEY,EX_GROUND_INDEX,TYPE_GROUND_STATION,TYPE_SATELLITE,EX_AREA_KEY,EX_ALTITUDE_KEY
@@ -77,10 +78,26 @@ def generate_tle(orbit_num: int, orbit_satellite_num: int, all_start_latitude, a
         topo[str(i)] = array
     return satellites, topo
 
-constellation_size_list = ["6x11","31x31","40x18","72x22"]
+constellation_size_list = ["5x6","6x11","31x31","40x18","72x22"]
 
 if __name__ == "__main__":
-    ground_station_num = 2
+    # 10 major global city ground stations with real geographic coordinates
+    # (latitude_deg, longitude_deg, altitude_m)
+    GROUND_STATION_LOCATIONS = [
+        # Name,          lat(°),   lon(°),  alt(m)
+        ("Beijing",       39.9042,  116.4074,  44.0),
+        ("New York",      40.7128,  -74.0060,  10.0),
+        ("London",        51.5074,   -0.1278,  11.0),
+        ("Sydney",       -33.8688,  151.2093,  58.0),
+        ("Sao Paulo",    -23.5505,  -46.6333, 760.0),
+        ("Cairo",         30.0444,   31.2357,  23.0),
+        ("Moscow",        55.7558,   37.6173, 144.0),
+        ("Mumbai",        19.0760,   72.8777,  14.0),
+        ("Los Angeles",   34.0522, -118.2437,  71.0),
+        ("Nairobi",       -1.2921,   36.8219,1795.0),
+    ]
+    ground_station_num = len(GROUND_STATION_LOCATIONS)
+
     emu_config :dict[str,EmulationTypeConfig] = {
         "Satellite": EmulationTypeConfig("docker.io/realssd/satellite-router", {}, "50M", "128M").__dict__,
         "GroundStation": EmulationTypeConfig("docker.io/realssd/ground-station", {}, "50M", "128M").__dict__
@@ -96,7 +113,7 @@ if __name__ == "__main__":
         orbit_angle = 90
         delta_percent = 1 / constellation_x
         period = 1 / 13.1507
-        
+
         sat, topos = generate_tle(constellation_x, constellation_y, start_longitude, start_latitude, orbit_angle, delta_percent, period)
         node_grid = []
         for i in range(constellation_x):
@@ -115,18 +132,18 @@ if __name__ == "__main__":
         for l0_str,l1_list in topos.items():
             for l1 in l1_list:
                 links.append(TopologyLink("vlink", [int(l0_str),l1],{},[{},{}],{}))
-        
+
         topology_config = TopologyConfig()
         for i in range(constellation_x):
             for j in range(constellation_y):
                 topology_config.instances.append(node_grid[i][j])
 
-        for index in range(ground_station_num):
+        for index, (name, lat, lon, alt) in enumerate(GROUND_STATION_LOCATIONS):
             topology_config.instances.append(TopologyInstance(TYPE_GROUND_STATION, {
                     EX_GROUND_INDEX: str(index),
-                    EX_LATITUDE_KEY:str(random.random()*180 - 90),
-                    EX_LONGITUDE_KEY:str(random.random()*360 - 180),
-                    EX_ALTITUDE_KEY:str(random.random()*10)
+                    EX_LATITUDE_KEY:  str(lat),
+                    EX_LONGITUDE_KEY: str(lon),
+                    EX_ALTITUDE_KEY:  str(alt),
                 })
             )
         

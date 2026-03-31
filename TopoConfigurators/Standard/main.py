@@ -5,7 +5,10 @@ from opensn.const.dict_fields import PARAMETER_KEY_CONNECT,PARAMETER_KEY_DELAY,P
 from opensn.model.link import LinkBase
 from opensn.utils.tools import dec2ra
 from config import ADDR,PORT
-from datetime import datetime
+#沛阳注释from datetime import datetime
+#py新增
+from datetime import datetime, timedelta
+#新增结束
 from trajectory import calculate_postion,distance_meter,select_closest_satellite,get_propagation_delay_s
 from instance_types import TYPE_GROUND_STATION, TYPE_SATELLITE, EX_ORBIT_INDEX,EX_ALTITUDE_KEY,EX_LATITUDE_KEY,EX_LONGITUDE_KEY, EX_AREA_KEY
 from address_type import LINK_V4_ADDR_KEY
@@ -90,7 +93,11 @@ if __name__ == "__main__":
                 
 
         position_map: dict[str,Position] = {"":Position()}
+        #沛阳注释
         time_now = datetime.now()
+        #py新增
+        #time_now = datetime.now() - timedelta(days=375)
+        #新增结束
         for instance_id,instance_info in all_instance_map.items():
             if instance_info.start:
                 new_postion = calculate_postion(instance_info,time_now)
@@ -195,7 +202,11 @@ if __name__ == "__main__":
                 )
                 delay = int(get_propagation_delay_s(distance)*1000000)
                 link_info.parameter[PARAMETER_KEY_DELAY] = delay
-                link_info.parameter[PARAMETER_KEY_BANDWIDTH] = 1000000
+                if link_info.end_infos[0].instance_type == TYPE_SATELLITE and \
+                    link_info.end_infos[1].instance_type == TYPE_SATELLITE:
+                    link_info.parameter[PARAMETER_KEY_BANDWIDTH] = 200000000000  # 200 Gbps
+                else:
+                    link_info.parameter[PARAMETER_KEY_BANDWIDTH] = 96000000000   # 96 Gbps
                 link_info.parameter[PARAMETER_KEY_LOSS] = 150
                 cli.put_link_parameter(link_info.node_index,link_info.link_id,link_info.parameter)
                 
