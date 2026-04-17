@@ -22,16 +22,24 @@ const (
 )
 
 type AppConfigType struct {
-	IsServant        bool   `json:"is_servant"`
-	MasterAddress    string `json:"master_address"`
-	InterfaceName    string `json:"interface_name"`
-	ListenPort       int    `json:"listen_port"`
-	EnableMonitor    bool   `json:"enable_monitor"`
-	EnableCodeServer bool   `json:"enable_code_server"`
-	Debug            bool   `json:"debug"`
-	InstanceCapacity int    `json:"instance_capacity"`
-	MonitorInterval  int    `json:"monitor_interval"`
-	ParallelNum      int    `json:"parallel_num"`
+	IsServant        bool    `json:"is_servant"`
+	MasterAddress    string  `json:"master_address"`
+	InterfaceName    string  `json:"interface_name"`
+	ListenPort       int     `json:"listen_port"`
+	EnableMonitor    bool    `json:"enable_monitor"`
+	EnableCodeServer bool    `json:"enable_code_server"`
+	Debug            bool    `json:"debug"`
+	InstanceCapacity int     `json:"instance_capacity"`
+	MonitorInterval  int     `json:"monitor_interval"`
+	ParallelNum      int     `json:"parallel_num"`
+	// Rayleigh fading simulation for connected satellite links.
+	// At each FadingInterval seconds, every connected link draws a signal
+	// amplitude r ~ Rayleigh(FadingSigma). If r < FadingThreshold the link
+	// is disconnected, modelling a deep-fade outage.
+	EnableFading     bool    `json:"enable_fading"`
+	FadingSigma      float64 `json:"fading_sigma"`      // Rayleigh σ parameter; default 1.0
+	FadingThreshold  float64 `json:"fading_threshold"`  // disconnection threshold; default 0.5
+	FadingInterval   int     `json:"fading_interval"`   // check period in seconds; default 5
 }
 
 type DependencyConfigType struct {
@@ -80,6 +88,15 @@ func GetConfigEnvBool(name string, defaultVal bool) bool {
 	return env
 }
 
+func GetConfigEnvFloat64(name string, defaultVal float64) float64 {
+	env := os.Getenv(name)
+	v, err := strconv.ParseFloat(env, 64)
+	if err != nil {
+		return defaultVal
+	}
+	return v
+}
+
 func InitConfig(jsonPath string) {
 	cfg, err := os.Open(jsonPath)
 	if err != nil {
@@ -103,6 +120,10 @@ func InitConfig(jsonPath string) {
 	GlobalConfig.App.InstanceCapacity = GetConfigEnvNumber("INSTANCE_CAPACITY", GlobalConfig.App.InstanceCapacity)
 	GlobalConfig.App.MonitorInterval = GetConfigEnvNumber("MONITOR_INTERVAL", GlobalConfig.App.MonitorInterval)
 	GlobalConfig.App.EnableCodeServer = GetConfigEnvBool("ENABLE_CODE_SERVER", GlobalConfig.App.EnableCodeServer)
+	GlobalConfig.App.EnableFading = GetConfigEnvBool("ENABLE_FADING", GlobalConfig.App.EnableFading)
+	GlobalConfig.App.FadingSigma = GetConfigEnvFloat64("FADING_SIGMA", GlobalConfig.App.FadingSigma)
+	GlobalConfig.App.FadingThreshold = GetConfigEnvFloat64("FADING_THRESHOLD", GlobalConfig.App.FadingThreshold)
+	GlobalConfig.App.FadingInterval = GetConfigEnvNumber("FADING_INTERVAL", GlobalConfig.App.FadingInterval)
 	if !GlobalConfig.App.IsServant {
 		link, err := netlink.LinkByName(GlobalConfig.App.InterfaceName)
 		if err != nil {

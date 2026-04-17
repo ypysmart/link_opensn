@@ -64,6 +64,24 @@ func main() {
 		modules = append(modules, module.CreateMonitorModule())
 	}
 
+	if config.GlobalConfig.App.EnableFading {
+		fadingCfg := module.RayleighFadingConfig{
+			Sigma:     config.GlobalConfig.App.FadingSigma,
+			Threshold: config.GlobalConfig.App.FadingThreshold,
+			Interval:  time.Duration(config.GlobalConfig.App.FadingInterval) * time.Second,
+		}
+		if fadingCfg.Sigma <= 0 {
+			fadingCfg.Sigma = 1.0
+		}
+		if fadingCfg.Threshold <= 0 {
+			fadingCfg.Threshold = 0.5
+		}
+		if fadingCfg.Interval <= 0 {
+			fadingCfg.Interval = 5 * time.Second
+		}
+		modules = append(modules, module.CreateRayleighFadingModule(fadingCfg))
+	}
+
 	for _, v := range modules {
 		v.Run()
 	}

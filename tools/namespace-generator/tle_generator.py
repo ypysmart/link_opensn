@@ -110,9 +110,9 @@ if __name__ == "__main__":
         constellation_y = int(constellation_size.split('x')[1])
         start_longitude = 0
         start_latitude = 0
-        orbit_angle = 90
+        orbit_angle = 55#沛阳修改
         delta_percent = 1 / constellation_x
-        period = 1 / 13.1507
+        period = 1 / 15.2113  # 沛阳修改508km altitude (a=6879km, T≈5680s)
 
         sat, topos = generate_tle(constellation_x, constellation_y, start_longitude, start_latitude, orbit_angle, delta_percent, period)
         node_grid = []

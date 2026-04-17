@@ -1,0 +1,12 @@
+#     instance_id                           container_name                            IP
+----------------------------------------------------------------------------------------
+0     000cecdf                              GroundStation_000cecdf                    10.0.1.229
+1     1575d468                              GroundStation_1575d468                    10.0.1.233
+2     167d7bc2                              GroundStation_167d7bc2                    10.0.1.237
+3     25f4e50b                              GroundStation_25f4e50b                    10.0.1.241
+4     61d1d127                              GroundStation_61d1d127                    10.0.1.245
+5     87315637                              GroundStation_87315637                    10.0.1.249
+6     8adf88fe                              GroundStation_8adf88fe                    10.0.1.253
+7     d1d7574a                              GroundStation_d1d7574a                    10.0.2.1
+8     eb2e5dff                              GroundStation_eb2e5dff                    10.0.2.5
+9     fdad07f9                              GroundStation_fdad07f9                    10.0.2.9
